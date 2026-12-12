@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serverless WebSocket Chat – #Buildwithvinit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1428;--pn:#112245;--pn2:#0d1b38;--tx:#e6eefc;--mu:#9bb0d3;--bd:#2a4378;--b:#3b9dff;--t:#2dd4bf;--p:#a78bfa;--o:#fb923c;--g:#4ade80;--y:#fbbf24;--r:#f87171}
+[data-theme=light]{--bg:#eef3fb;--pn:#fff;--pn2:#f3f6fc;--tx:#0e1c3a;--mu:#4d6289;--bd:#bccbe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif;display:grid;grid-template-columns:330px 1fr;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+aside{background:var(--pn2);border-right:1px solid var(--bd);padding:18px;position:sticky;top:0;height:100vh;overflow:auto}
+h1{font-size:21px;line-height:1.2;margin:0 0 2px;font-weight:800}
+.tag{color:var(--t);font-weight:600;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.btn{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;font-size:14px}
+.btn:hover{border-color:var(--b)}.btn.pri{background:var(--b);color:#04122b;border-color:var(--b);font-weight:600}
+.prog{height:6px;background:var(--bd);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--t);transition:width .4s}
+#pl{font-size:13px;color:var(--mu);margin:4px 0 10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.st{width:100%;text-align:left;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.st .n{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-weight:800;font-size:13px}
+.st b{display:block;font-size:14px;line-height:1.25}.st small{color:var(--mu);font-size:12px;line-height:1.25;display:block}
+.st.on{border-color:var(--b);box-shadow:0 0 0 2px #3b9dff44}.st.on .n{background:var(--b);color:#04122b;border-color:var(--b)}
+.st.done .n{background:var(--g);color:#04122b;border-color:var(--g)}
+.lg{margin-top:14px;font-size:13px;display:grid;gap:5px}.lg h2{font-size:14px;margin:0}.lg span{display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.ring{background:none;border:2px solid var(--p)}
+main{padding:18px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.hd .nav{display:flex;gap:6px}
+#sv{background:var(--pn2);border:1px solid var(--bd);border-radius:14px;padding:6px}
+svg{width:100%;height:auto;display:block}
+.t{fill:var(--tx);font-size:14px;font-weight:600}.s{fill:var(--mu);font-size:11px}
+.box{fill:var(--pn);stroke:var(--bd);stroke-width:2}
+.c{opacity:.38;transition:opacity .4s}.c.hi{opacity:1}.c.hi .box{stroke:var(--k);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:5}}
+.cfn{fill:none;stroke:var(--o);stroke-width:2;stroke-dasharray:9 6}.c.hi .cfn{animation:dash 1.2s linear infinite}
+.pth{fill:none;stroke:var(--bd);stroke-width:2.5;stroke-dasharray:6 6}.pth.act{stroke:var(--t);animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.pk,.sq{opacity:0;transition:opacity .3s}.pk.on,.sq.on{opacity:1}
+.bd{opacity:0;transition:opacity .4s}.bd.on{opacity:1}.rec{opacity:0;transition:opacity .5s}.rec.on{opacity:1}
+.mk{font-size:24px;font-weight:800;opacity:0;transition:opacity .3s}.mk.on{opacity:1}
+.cap{background:var(--pn);border:1px solid var(--bd);border-radius:14px;margin-top:12px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cap h2{grid-column:1/-1;margin:0;font-size:22px;line-height:1.2}
+.cap h3{margin:0 0 3px;font-size:14px;color:var(--t)}.cap p{margin:0}
+.full{grid-column:1/-1}
+.cmd{display:flex;gap:8px;align-items:center;background:#050b18;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:4px 0;font:13px ui-monospace,Menlo,Consolas,monospace;color:#c8f7e4}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap}.cmd button{padding:2px 8px;font-size:12px}
+.term{background:#050b18;color:#cfe;border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:110px;overflow-x:auto;white-space:pre-wrap}
+.term b{color:var(--t)}.term i{color:#7f93b8;font-style:normal}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.card{background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;text-align:left;font-size:14px}
+.card.on,.card:hover{border-color:var(--b)}.card b{display:block}.card span{color:var(--mu);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left}tr.on td{background:#3b9dff33}
+.stg{display:inline-block;margin:3px;padding:7px 10px;border:2px solid var(--bd);border-radius:10px;animation:stg 7.5s infinite;font-size:13px;max-width:200px;vertical-align:top}
+.stg em{display:block;font-style:normal;font-size:11px}
+@keyframes stg{0%,18%{border-color:var(--g);background:#4ade8022}20%,100%{border-color:var(--bd);background:none}}
+ol.ev{padding-left:20px;margin:0}ol.ev li{opacity:.55}ol.ev li.on{opacity:1;color:var(--g);font-weight:600}
+details{background:var(--pn2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:4px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:900px){body{grid-template-columns:1fr}aside{position:static;height:auto}.cap{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pk{display:none}}
+</style>
+</head>
+<body>
+<aside>
+<h1>Serverless WebSocket Chat</h1><div class="tag">#Buildwithvinit</div>
+<div class="ctl" role="group" aria-label="Controls">
+<button class="btn pri" id="play">▶ Auto-play</button><button class="btn" id="pause">⏸ Pause</button><button class="btn" id="reset">↺ Reset</button><button class="btn" id="theme">☾ / ☀ Theme</button>
+</div>
+<div class="prog" role="progressbar" aria-label="Progress"><i id="bar"></i></div><div id="pl"></div>
+<ol class="steps" id="steps"></ol>
+<div class="lg"><h2>Moving objects</h2>
+<span><i class="dot" style="background:#3b9dff"></i>Blue: WebSocket connection</span>
+<span><i class="dot" style="background:#4ade80"></i>Green: delivered message</span>
+<span><i class="dot" style="background:#a78bfa"></i>Purple: DynamoDB operation</span>
+<span><i class="dot" style="background:#fb923c"></i>Orange: API Gateway route event</span>
+<span><i class="dot ring"></i>Pulsing outline: Lambda running</span>
+<span><b style="color:#4ade80">✓</b> success <b style="color:#f87171">✗</b> failed or skipped</span>
+<span>🏷 Badge: connection ID of an online client</span></div>
+<p class="s" style="font-size:12px;color:var(--mu)">Keys: ← → change step, Space plays or pauses.</p>
+</aside>
+<main>
+<div class="hd"><div id="cnt" class="tag"></div><div class="nav"><button class="btn" id="prev">← Previous</button><button class="btn pri" id="next">Next →</button></div></div>
+<div id="sv"></div>
+<section class="cap" aria-live="polite">
+<h2 id="ct"></h2>
+<div><h3>In plain words</h3><p id="cp"></p></div>
+<div><h3>Technical explanation</h3><p id="cx"></p></div>
+<div class="full"><h3>Watch the animation</h3><p id="cw"></p></div>
+<div class="full" id="cc"></div>
+<div class="full" id="ex"></div>
+</section>
+<p class="s" style="color:var(--mu);font-size:13px">Educational simulation. Terminal outputs are examples; nothing here runs against your AWS account. Lambda runtime = Node.js 20.x (in AWS). Your computer's Node.js (v24.18.0) and npm (11.16.0) only run wscat.</p>
+</main>
+<script>
+const K={b:'#3b9dff',t:'#2dd4bf',p:'#a78bfa',o:'#fb923c',g:'#4ade80',y:'#fbbf24',r:'#f87171'};
+const CY=[102,222,342,462];
+const P={pA:'M190,160 C290,160 300,285 380,285',pB:'M190,420 C290,420 300,335 380,335'};
+CY.forEach((y,i)=>P['pL'+i]='M550,310 C620,310 620,'+y+' 690,'+y);
+[[0,240],[1,290],[2,350]].forEach(([i,y])=>P['pD'+i]='M860,'+CY[i]+' C895,'+CY[i]+' 895,'+y+' 920,'+y);
+const box=(id,x,y,w,h,k,ls)=>`<g class="c" id="${id}" style="--k:${K[k]}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${ls.map(([s,yy,cl])=>`<text class="${cl||'t'}" x="${x+12}" y="${y+yy}">${s}</text>`).join('')}</g>`;
+const LN=[['ConnectHandler','$connect · PutItem'],['DisconnectHandler','$disconnect · DeleteItem'],['SendMessageHandler','sendmessage · Scan, Post'],['DefaultHandler','$default · usage help']];
+const IDS={A:'Kx3fE_A=',B:'Ky7mP_B='};
+// loops: p=path c=colour s=steps sel=selected option
+const L=[
+{p:'pA',c:K.b,s:[1,6]},{p:'pB',c:K.b,s:[1,6],d:2.4},{p:'pL2',c:K.o,s:[1]},{p:'pD2',c:K.p,s:[1]},
+{p:'pD0',c:K.p,s:[4]},{p:'pD1',c:K.p,s:[4],d:2.4},{p:'pD2',c:K.p,s:[4],d:2.8},
+{p:'pA',c:K.b,s:[5,7]},{p:'pL0',c:K.o,s:[5],sel:0},{p:'pL1',c:K.o,s:[5],sel:1},{p:'pL2',c:K.o,s:[5],sel:2},{p:'pL3',c:K.o,s:[5],sel:3},
+{p:'pL0',c:K.o,s:[7],sel:0},{p:'pD0',c:K.p,s:[7],sel:0},{p:'pL1',c:K.o,s:[7],sel:1},{p:'pD1',c:K.p,s:[7],sel:1},{p:'pL3',c:K.o,s:[7],sel:2},
+{p:'pL1',c:K.o,s:[9]},{p:'pD1',c:K.p,s:[9]}];
+const SQ={Af:['pA',0,K.o],Bf:['pB',0,K.o],Br:['pB',1,K.g],Ar:['pA',1,K.g],r:['pL2',0,K.o],sf:['pD2',0,K.p],sb:['pD2',1,K.p],pc:['pL2',1,K.g]};
+const pk=(p,c,d,rev,sq)=>`<circle r="7" fill="${c}" class="${sq?'sq':'pk'}"><animateMotion dur="${d}s" ${sq?'begin="indefinite" fill="freeze"':'repeatCount="indefinite"'} ${rev?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}><mpath href="#${p}"/></animateMotion></circle>`;
+const term=(id,x,y,n)=>box(id,x,y,170,100,'t',[['Terminal '+n,28,'t'],['wscat client',46,'s'],['> user '+(n=='A'?1:2),72,'s']]);
+const badge=(id,x,y,v)=>`<g class="bd" id="${id}"><rect x="${x}" y="${y}" width="150" height="26" rx="13" fill="${K.t}" opacity=".18" stroke="${K.t}"/><text class="s" x="${x+12}" y="${y+17}" style="fill:var(--tx)">🏷 ${v}</text></g>`;
+const recs=[0,1].map(i=>`<g class="rec" id="rec${i}"><rect x="930" y="${290+i*44}" width="130" height="34" rx="8" fill="${K.y}" opacity=".18" stroke="${K.y}"/><text class="s" x="940" y="${311+i*44}" style="fill:var(--tx)">${i?IDS.B:IDS.A}</text></g>`).join('');
+document.getElementById('sv').innerHTML=`<svg viewBox="0 0 1100 620" role="img" aria-label="Serverless WebSocket chat architecture: two terminals, API Gateway, four Lambda functions and a DynamoDB table">
+${Object.entries(P).map(([k,d])=>`<path id="${k}" class="pth" d="${d}"/>`).join('')}
+<g class="c" id="cfn" style="--k:${K.o}"><rect class="cfn" x="665" y="40" width="420" height="500" rx="16"/><text class="s" x="680" y="60" style="fill:${K.o}">CloudFormation stack · starter.yaml</text></g>
+${term('tA',20,110,'A')}${term('tB',20,370,'B')}
+${box('gw',380,200,170,220,'b',[['API Gateway',34],['WebSocket API',54,'s'],['stage: production',74,'s'],['$request.body.action',94,'s'],['Region eu-north-1',122,'s']])}
+${LN.map((n,i)=>box('l'+i,690,CY[i]-32,170,64,'p',[['λ '+n[0],27],[n[1],47,'s']])).join('')}
+${box('db',920,190,150,260,'y',[['ConnectionsTable',28],['key: connectionId',48,'s'],['5 RCU / 5 WCU',66,'s'],['Online register',88,'s']])}
+${recs}${badge('bA',20,222,IDS.A)}${badge('bB',20,482,IDS.B)}
+<text class="s" x="700" y="530" id="envl" style="fill:${K.o}">TABLE_NAME → ConnectionsTable (not DefaultHandler)</text>
+<text class="mk" id="mk0" x="198" y="150" fill="${K.r}">✗ skipped</text><text class="mk" id="mk1" x="198" y="410" fill="${K.g}">✓ received</text><text class="mk" id="mkd" x="935" y="420" fill="${K.g}">✓</text>
+<g id="pks">${L.map(l=>pk(l.p,l.c,l.d||2,0,0)).join('')}</g>
+<g id="sqs">${Object.entries(SQ).map(([k,v])=>pk(v[0],v[2],1.2,v[1],1)).join('')}</g>
+</svg>`;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cp=c=>`<div class="cmd"><code>${c.replace(/</g,'&lt;')}</code><button class="btn" data-c='${c.replace(/'/g,"&#39;")}'>Copy</button></div>`;
+const URL_='wscat -c "wss://<api-id>.execute-api.eu-north-1.amazonaws.com/production/"';
+const MSG='{"action":"sendmessage","message":"Hello AWS"}';
+const S=[
+{t:'Understanding Serverless WebSocket Architecture',sub:'Two users chat without managing servers',
+pl:'Imagine one chat room with a phone line that stays open. Terminal A and Terminal B each dial in once and stay on the line, so either person can speak at any moment. Nobody rents, patches or watches a chat server.',
+te:'A WebSocket is a long-lived two-way connection, so clients do not reconnect for every message. API Gateway holds both connections, Lambda runs code only when an event arrives, and DynamoDB stores who is online. It is serverless because AWS runs every server; you supply code and pay per use.',
+w:'Blue packets open a WebSocket from each terminal to API Gateway. Orange and purple packets then show the flow Terminal → API Gateway → Lambda → DynamoDB.',hi:()=>['tA','tB','gw','l0','l1','l2','l3','db']},
+{t:'Understanding the AWS Technology Stack',sub:'Six AWS and development building blocks',
+pl:'Think of a building crew: one drafts the plans, one runs reception, one does the work, one keeps the register, one provides the tools, and one is the visitor with a phone. Select a card to see who does what.',
+te:'CloudFormation, API Gateway, Lambda (Node.js 20.x), DynamoDB, AWS SDK for JavaScript v3 and wscat. The SDK gives Lambda two clients: DynamoDB and the API Gateway Management API.',
+w:'The matching part of the architecture lights up when you select a card.',hi:s=>[['cfn','db','l0','l1','l2','l3'],['gw'],['l0','l1','l2','l3'],['db'],['l0','l1','l2'],['tA','tB']][s]},
+{t:'Understanding the Build Flow',sub:'Five stages from infrastructure to live chat',
+pl:'First the building is delivered automatically (CloudFormation). Then you hang the signs on the doors by hand (API Gateway), and finally visitors arrive from their own computers (wscat).',
+te:'Stages 1 is automated by CloudFormation. Stages 2 and 3 are manual API Gateway console work. Stage 4 deploys the stage and gives you the WebSocket URL. Stage 5 happens on your own computer.',
+w:'The five stages light up one after another, left to right.',hi:()=>['cfn','gw','tA','tB']},
+{t:'Deploy CloudFormation Stack',sub:'Create the DynamoDB table and four Lambda functions',
+pl:'You hand AWS a blueprint (starter.yaml) and it builds the register and four workers for you. It does not set up the front desk; that comes next.',
+te:'The stack creates ConnectionsTable (partition key connectionId, 5 RCU / 5 WCU) and four Lambda functions. ConnectHandler, DisconnectHandler and SendMessageHandler receive TABLE_NAME. DefaultHandler does not need table access. API Gateway is configured separately.',
+w:'The orange dashed stack boundary and its resources appear one by one; purple lines show which Lambda functions talk to the table.',hi:()=>['cfn','db','l0','l1','l2','l3'],
+ex:()=>`<div class="row"><div class="card"><b>ConnectHandler</b><span>Saves a new connection ID. PutItem.</span></div><div class="card"><b>DisconnectHandler</b><span>Removes a connection ID. DeleteItem.</span></div><div class="card"><b>SendMessageHandler</b><span>Reads active IDs with Scan, sends with PostToConnection.</span></div><div class="card"><b>DefaultHandler</b><span>Returns usage help for unmatched routes. No table access.</span></div></div>`},
+{t:'Configure API Gateway WebSocket Routes',sub:'The action field decides which Lambda runs',
+pl:'The front desk reads the "action" on each note and sends it to the right worker. Select a route to watch it trigger.',
+te:'Route selection expression: $request.body.action. $connect, $disconnect and $default are built-in WebSocket routes; sendmessage is the custom route. Example body: '+MSG,
+w:'An orange route event leaves API Gateway for the Lambda function that matches the selected route.',hi:s=>['gw','l'+s],sel:1,
+ex:s=>`<table><tr><th>Route</th><th>Lambda</th><th>Purpose</th></tr>${[['$connect','ConnectHandler','Save connection ID'],['$disconnect','DisconnectHandler','Remove connection ID'],['sendmessage','SendMessageHandler','Broadcast message'],['$default','DefaultHandler','Return usage help']].map((r,i)=>`<tr class="${i==s?'on':''}"><td><button class="btn" data-sel="${i}">${r[0]}</button>${i==2?' custom':''}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`},
+{t:'Install wscat and Connect Two Terminals',sub:'Open two independent WebSocket connections',
+pl:'wscat is a tiny chat phone you run in a terminal. You open two terminal windows, so you can play both people yourself.',
+te:'node --version and npm --version check your computer (v24.18.0 and 11.16.0 in the guide); npm install -g wscat installs the client. This is separate from the Lambda runtime (Node.js 20.x). wscat -c connects to the WebSocket URL. Each connection gets a unique connection ID from API Gateway.',
+w:'Both blue connection packets travel to API Gateway, then a connection ID badge appears for each terminal.',hi:()=>['tA','tB','gw'],cmd:['node --version','npm --version','npm install -g wscat',URL_],
+ex:()=>`<div class="term" id="sim"></div><button class="btn" id="rp">Replay simulation</button>`},
+{t:'Understand the Connection Lifecycle',sub:'DynamoDB remembers who is online',
+pl:'DynamoDB is an attendance register. Someone enters: their connection ID is written down. They leave: it is crossed out.',
+te:'$connect → ConnectHandler → PutItem. $disconnect → DisconnectHandler → DeleteItem. $default → DefaultHandler returns usage help. A connection ID identifies one open connection only; it is not your AWS account ID or your IP address.',
+w:'Choose an event: a record enters or leaves ConnectionsTable, or the default route answers with help.',hi:s=>s==0?['gw','l0','db']:s==1?['gw','l1','db']:['gw','l3'],
+ex:s=>`<div class="row">${['$connect: client opens a connection','$disconnect: client closes it','$default: unmatched action'].map((x,i)=>`<button class="card ${i==s?'on':''}" data-sel="${i}"><b>${x}</b><span>${['ConnectHandler saves the ID','DisconnectHandler deletes the ID','DefaultHandler returns usage help'][i]}</span></button>`).join('')}</div>`},
+{t:'One Message, End to End',sub:'Watch how Terminal A reaches Terminal B',
+pl:'A writes a note. The front desk finds the right worker. The worker checks the register to see who is in the room, then hands the note to everyone except the writer.',
+te:'Scan reads every connection ID in the table. PostToConnection (API Gateway Management API) sends data to one connection ID. The handler skips the sender\'s ID, so the sender never gets an echo. Body sent: '+MSG,
+w:'Six events run in order, A → B first, then B → A.',hi:()=>['tA','tB','gw','l2','db'],cmd:[MSG],
+ex:()=>`<ol class="ev" id="ev">${['Terminal sends the JSON message','API Gateway identifies the sendmessage route','SendMessageHandler scans ConnectionsTable','DynamoDB returns the active connection IDs','PostToConnection sends to every ID except the sender','The other terminal receives “Hello AWS”'].map(x=>'<li>'+x+'</li>').join('')}</ol><p class="s" id="dir" style="color:var(--mu)"></p><button class="btn" data-dir="ab">Replay A → B</button> <button class="btn" data-dir="ba">Replay B → A</button>`},
+{t:'Live Chat Result and Verification',sub:'Both users talk in real time',
+pl:'Both people can talk and listen. When someone leaves, their name is crossed out of the register.',
+te:'Close code 1001 means the client is going away. API Gateway then triggers $disconnect, and DisconnectHandler removes the connection ID. Troubleshooting items below list things to check; they are not test results.',
+w:'Messages flow both ways, then press “Exit Terminal B” to see $disconnect remove a record.',hi:()=>['tA','tB','gw','l1','db'],
+ex:()=>`<div class="row"><div class="term"><b>Terminal A</b>
+Connected (press CTRL+C to quit)
+&gt; ${MSG}
+&lt; Hello Tanay
+&gt; {"action":"sendmessage","message":"What are you doing"}</div><div class="term"><b>Terminal B</b>
+Connected (press CTRL+C to quit)
+&lt; Hello AWS
+&gt; {"action":"sendmessage","message":"Hello Tanay"}<span id="x9"></span></div></div>
+<p>✓ Both connected · ✓ A→B · ✓ B→A · ✓ No echo to sender · ✓ Clean exit · ✓ $disconnect handled · <span id="rm">✓ IDs removed from DynamoDB (after exit)</span></p>
+<button class="btn pri" id="exit">Exit Terminal B (CTRL+C)</button>
+${[['WebSocket connection fails','Wrong URL, no network, or API not deployed.','Check wss:// scheme and internet access.'],['Incorrect WebSocket URL','Typo, https instead of wss, missing /production/.','Copy the WebSocket URL from the production stage.'],['Stage not deployed','Route changes saved but not deployed.','Deploy the API to the production stage.'],['Route key mismatch','The action value differs from the route key.','Compare "action" with the route and $request.body.action.'],['Lambda invocation permission','API Gateway may not invoke the function.','Check the integration and the Lambda resource policy.'],['Lambda execution error','Code error or bad event handling.','Read the function logs in CloudWatch.'],['DynamoDB permission','Role lacks PutItem, DeleteItem or Scan, or TABLE_NAME is wrong.','Check the execution role and environment variable.'],['Message delivery failure','Management API endpoint or permission problem.','Check the PostToConnection permission and endpoint URL.'],['Stale connection ID','A record remains for a connection that is gone.','Check that $disconnect ran; remove the stale record.']].map(x=>`<details><summary>${x[0]}</summary>Likely cause: ${x[1]}<br>Check: ${x[2]}</details>`).join('')}`}
+];
+let step=0,sel=0,auto=null,T=[],legI=-1,legPaths=[],done=new Set(),rcount=0;
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function setRecs(n){[0,1].forEach(i=>$('#rec'+i).classList.toggle('on',i<n));}
+function clr(){T.forEach(clearTimeout);T=[];$$('.sq').forEach(e=>e.classList.remove('on'));$$('.mk').forEach(e=>e.classList.remove('on'));legI=-1;legPaths=[];}
+function go(i){clr();step=Math.max(0,Math.min(8,i));sel=0;done.add(step);render();enter();}
+function render(){
+const s=S[step],n=step+1;
+$('#steps').innerHTML=S.map((x,i)=>`<li><button class="st ${i==step?'on':''} ${done.has(i)&&i!=step?'done':''}" data-i="${i}" ${i==step?'aria-current="step"':''}><span class="n">${done.has(i)&&i!=step?'✓':i+1}</span><span><b>${x.t}</b><small>${x.sub}</small></span></button></li>`).join('');
+$('#bar').style.width=n/9*100+'%';$('#pl').textContent='Step '+n+' of 9';$('#cnt').textContent='Step '+n+': '+s.sub;
+$('#ct').textContent=n+'. '+s.t;$('#cp').textContent=s.pl;$('#cx').textContent=s.te;$('#cw').textContent=s.w;
+$('#cc').innerHTML=(s.cmd||[]).map(cp).join('');
+$('#ex').innerHTML=s.ex?s.ex(sel):step==0?'<p class="tag">Terminal A / Terminal B → API Gateway → Lambda → DynamoDB</p>':step==2?[['1 Deploy CloudFormation','Automated'],['2 Create WebSocket API','Manual (console)'],['3 Add routes','$connect, $disconnect, $default, sendmessage'],['4 Deploy stage','production, copy the WebSocket URL'],['5 Connect clients','Local computer: wscat in two terminals']].map((x,i)=>`<div class="stg" style="animation-delay:${i*1.5}s"><b>${x[0]}</b><em>${x[1]}</em></div>`).join(''):'';
+if(step==1)$('#ex').innerHTML=['AWS CloudFormation|Infrastructure as Code. Creates the DynamoDB table and four Lambda functions from starter.yaml.','Amazon API Gateway|WebSocket API. Keeps connections open and routes incoming messages.','AWS Lambda|Node.js 20.x runtime. Runs one function per route.','Amazon DynamoDB|Stores active connection IDs in ConnectionsTable (partition key connectionId).','AWS SDK for JavaScript v3|DynamoDB client and API Gateway Management API client.','wscat|Command-line WebSocket client. Two terminals, two users.'].map((x,i)=>{const[a,b]=x.split('|');return`<button class="card ${i==sel?'on':''}" data-sel="${i}" style="display:inline-block;width:32%;min-width:200px;vertical-align:top"><b>${a}</b><span>${b}</span></button>`}).join('');
+paint();}
+function paint(){
+const s=S[step],hi=s.hi(sel);
+$$('.c').forEach((e,k)=>{const on=hi.includes(e.id);e.classList.toggle('hi',on);e.style.animationDelay='';e.firstElementChild.style.animationDelay=step==3?(k*.3)+'s':'';});
+const act=new Set(legPaths);
+[...$('#pks').children].forEach((c,i)=>{const l=L[i],v=l.s.includes(step+1)&&(l.sel===undefined||l.sel===sel);c.classList.toggle('on',v);if(v)act.add(l.p);});
+$$('.pth').forEach(p=>p.classList.toggle('act',act.has(p.id)));
+$('#bA').classList.toggle('on',step>=5);$('#bB').classList.toggle('on',step>=5);
+$('#envl').style.opacity=step==3?1:0;
+}
+function enter(){
+$$('.mk').forEach(e=>e.classList.remove('on'));
+setRecs(step<5?0:2);
+if(step==3||step==1)setRecs(0);
+if(step==5){setRecs(0);T.push(setTimeout(()=>setRecs(1),1500),setTimeout(()=>setRecs(2),3000));sim();}
+if(step==7)seq('ab');
+if(step==8||step==6)$('#mkd').classList.add('on');
+if(step==6)$('#mkd').classList.remove('on');
+}
+function sim(){const el=$('#sim');if(!el)return;el.innerHTML='<i>Simulation only: nothing runs on your AWS account.</i>\n';
+const ls=[['node --version','v24.18.0'],['npm --version','11.16.0'],['npm install -g wscat','added packages (example output)'],['A: '+URL_,'Connected (press CTRL+C to quit)'],['B: '+URL_,'Connected (press CTRL+C to quit)']];
+ls.forEach((l,i)=>{T.push(setTimeout(()=>{el.innerHTML+='<b>$</b> '+l[0].replace(/</g,'&lt;')+'\n'+l[1]+'\n';},900+i*1300));});}
+function seq(dir){clr();setRecs(2);const legs=dir=='ab'?['Af','r','sf','sb','pc','Br']:['Bf','r','sf','sb','pc','Ar'];
+const hs=[[dir=='ab'?'tA':'tB','gw'],['gw','l2'],['l2','db'],['db','l2'],['l2','gw'],['gw',dir=='ab'?'tB':'tA']];
+$('#dir').textContent=dir=='ab'?'Direction: Terminal A → Terminal B':'Direction: Terminal B → Terminal A';
+const sqs=[...$('#sqs').children],keys=Object.keys(SQ);
+legs.forEach((k,i)=>T.push(setTimeout(()=>{
+$$('.sq').forEach(e=>e.classList.remove('on'));const e=sqs[keys.indexOf(k)];if(!rm){e.classList.add('on');e.firstElementChild.beginElement();}
+legPaths=[SQ[k][0]];$$('#ev li').forEach((li,j)=>li.classList.toggle('on',j==i));
+$$('.c').forEach(c=>c.classList.toggle('hi',hs[i].includes(c.id)));
+const snd=dir=='ab'?'mk0':'mk1',rcv=dir=='ab'?'mk1':'mk0';
+$$('.mk').forEach(m=>m.classList.remove('on'));
+if(i==4){$('#'+snd).textContent='✗ sender skipped';$('#'+snd).setAttribute('fill',K.r);$('#'+snd).classList.add('on');}
+if(i==5){$('#'+rcv).textContent='✓ received';$('#'+rcv).setAttribute('fill',K.g);$('#'+rcv).classList.add('on');}
+$$('.pth').forEach(p=>p.classList.toggle('act',legPaths.includes(p.id)));
+},i*1600)));
+T.push(setTimeout(()=>{if(dir=='ab')seq('ba');},6*1600+600));}
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+if(b.dataset.i!==undefined)go(+b.dataset.i);
+if(b.dataset.c){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.c).catch(()=>{});b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}
+if(b.dataset.sel!==undefined){sel=+b.dataset.sel;const s=S[step];$('#ex').innerHTML=step==1?'':s.ex(sel);if(step==1)render();else paint();
+}
+if(b.dataset.dir)seq(b.dataset.dir);
+if(b.id=='rp'){clr();setRecs(0);sim();T.push(setTimeout(()=>setRecs(1),4800),setTimeout(()=>setRecs(2),6100));}
+if(b.id=='exit'){$('#x9').textContent='\nClose code: 1001';$('#mkd').classList.add('on');legPaths=['pL1','pD1'];setRecs(1);T.push(setTimeout(()=>setRecs(0),1500));paint();}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b||step!=6)return;clr();
+if(sel==0){setRecs(0);T.push(setTimeout(()=>setRecs(1),700),setTimeout(()=>setRecs(2),1400));}
+else if(sel==1){setRecs(2);T.push(setTimeout(()=>setRecs(1),900));}else setRecs(2);});
+$('#prev').onclick=()=>go(step-1);$('#next').onclick=()=>go(step+1);
+$('#reset').onclick=()=>{stop();done.clear();go(0);};
+function stop(){clearInterval(auto);auto=null;}
+function play(){if(auto)return;auto=setInterval(()=>{if(step>=8){stop();return;}go(step+1);},5000);}
+$('#play').onclick=play;$('#pause').onclick=stop;
+$('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='dark'?'light':'dark';};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowRight')go(step+1);if(e.key=='ArrowLeft')go(step-1);if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();auto?stop():play();}});
+go(0);
+</script>
+</body>
+</html>
